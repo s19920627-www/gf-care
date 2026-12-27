@@ -1,5 +1,5 @@
-const CACHE_NAME = 'gf-care-v1';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'gf-care-v2';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
