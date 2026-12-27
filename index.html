@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>照顧女友小助手</title>
+
+  <!-- PWA & Mobile App Meta Tags (100% Offline Ready) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="照顧女友小助手" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FFFBF7" />
+
+  <!-- Inline SVG App Icon (No external files needed) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23D88C9A'/%3E%3Cpath d='M50 74C50 74 22 57 22 38C22 28 30 21 39 21C44.5 21 48.5 24 50 28C51.5 24 55.5 21 61 21C70 21 78 28 78 38C78 57 50 74 50 74Z' fill='%23FFFBF7'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%23D88C9A'/%3E%3Cpath d='M50 74C50 74 22 57 22 38C22 28 30 21 39 21C44.5 21 48.5 24 50 28C51.5 24 55.5 21 61 21C70 21 78 28 78 38C78 57 50 74 50 74Z' fill='%23FFFBF7'/%3E%3C/svg%3E" />
+
+  <style>
+    /* ==================== CSS VARIABLES & RESET ==================== */
+    :root {
+      --bg-cream: #FFFBF7;
+      --bg-soft: #F9F3EC;
+      --bg-card: #FFFFFF;
+      --rose-50: #FDF6F7;
+      --rose-100: #F5E6E8;
+      --rose-200: #EBD0D5;
+      --rose-400: #D88C9A;
+      --rose-500: #C67383;
+      --rose-600: #B05B6C;
+      --text-main: #4A3F35;
+      --text-sub: #7E6F63;
+      --text-muted: #A39488;
+      --border-soft: #EFE6DC;
+      --shadow-card: 0 4px 20px -4px rgba(74, 63, 53, 0.06);
+      --shadow-rose: 0 8px 26px -6px rgba(216, 140, 154, 0.28);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 48px;
+      }
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==================== LAYOUT & HEADER ==================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 251, 247, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 16px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--rose-400), var(--rose-500));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-rose);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .brand-sub { display: block; }
+    }
+
+    /* Desktop Top Navigation */
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .desktop-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: all 0.2s ease;
+    }
+
+    .desktop-nav-btn:hover {
+      color: var(--text-main);
+    }
+
+    .desktop-nav-btn.active {
+      background: var(--bg-card);
+      color: var(--rose-500);
+      box-shadow: 0 2px 8px rgba(74, 63, 53, 0.06);
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-soft);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 2px;
+      box-shadow: 0 -4px 20px rgba(74, 63, 53, 0.04);
+    }
+
+    @media (min-width: 768px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .mobile-nav-btn.active {
+      color: var(--rose-500);
+      background: var(--rose-50);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 0;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== COMMON COMPONENTS ==================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--rose-400), var(--rose-500));
+      color: #fff;
+      box-shadow: var(--shadow-rose);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--rose-500), var(--rose-600));
+    }
+
+    .btn-soft {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-soft:hover {
+      background: var(--rose-100);
+      border-color: var(--rose-200);
+    }
+
+    .btn-rose-soft {
+      background: var(--rose-100);
+      color: var(--rose-600);
+    }
+
+    .btn-rose-soft:hover {
+      background: var(--rose-200);
+    }
+
+    .btn-danger-soft {
+      background: #FEF2F2;
+      color: #DC2626;
+    }
+
+    .btn-danger-soft:hover {
+      background: #FEE2E2;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-rose { background: var(--rose-100); color: var(--rose-600); }
+    .badge-rose-solid { background: var(--rose-500); color: #fff; }
+    .badge-green { background: #ECFDF5; color: #047857; }
+    .badge-blue { background: #EFF6FF; color: #1D4ED8; }
+    .badge-amber { background: #FFFBEB; color: #B45309; }
+    .badge-gray { background: var(--bg-soft); color: var(--text-sub); }
+    .badge-red { background: #FEF2F2; color: #DC2626; }
+    .badge-orange { background: #FFF7ED; color: #C2410C; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--rose-400);
+      box-shadow: 0 0 0 3px rgba(216, 140, 154, 0.16);
+    }
+
+    .label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+
+    .link-btn:hover { color: var(--rose-500); }
+
+    .svg-icon {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .svg-icon-sm { width: 15px; height: 15px; }
+    .svg-icon-lg { width: 22px; height: 22px; }
+
+    /* ==================== TAB 1: HOME HERO ==================== */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #E29AA7 0%, #D88C9A 52%, #C47181 100%);
+      color: #fff;
+      padding: 24px;
+      box-shadow: var(--shadow-rose);
+    }
+
+    @media (min-width: 640px) {
+      .hero-card { padding: 30px; }
+    }
+
+    .hero-glow-1, .hero-glow-2 {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero-glow-1 {
+      width: 180px;
+      height: 180px;
+      background: rgba(255, 255, 255, 0.14);
+      top: -50px;
+      right: -40px;
+    }
+
+    .hero-glow-2 {
+      width: 150px;
+      height: 150px;
+      background: rgba(255, 251, 247, 0.12);
+      bottom: -60px;
+      left: -30px;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .hero-content {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+      }
+    }
+
+    .couple-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .days-big {
+      font-size: 52px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .milestone-box {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px;
+      padding: 14px 16px;
+      min-width: 240px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #FFFBF7;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* ==================== TAB 2: ANNIVERSARIES ==================== */
+    .anniv-card.soon {
+      border-color: var(--rose-400);
+      background: linear-gradient(to bottom right, #FFFFFF, var(--rose-50));
+      box-shadow: 0 6px 22px -6px rgba(216, 140, 154, 0.25);
+    }
+
+    .anniv-card.past {
+      opacity: 0.72;
+    }
+
+    /* ==================== TAB 3: PERIOD & CALENDAR ==================== */
+    .period-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 820px) {
+      .period-layout { grid-template-columns: 7fr 5fr; }
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .cal-day {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .cal-day.phase-menstrual { background: var(--rose-400); color: #fff; font-weight: 700; }
+    .cal-day.phase-menstrual-pred { background: var(--rose-100); color: var(--rose-600); border: 1px dashed var(--rose-400); font-weight: 700; }
+    .cal-day.phase-follicular { background: #ECFDF5; color: #047857; }
+    .cal-day.phase-ovulation { background: #EFF6FF; color: #1D4ED8; }
+    .cal-day.phase-luteal { background: #FFFBEB; color: #B45309; }
+    .cal-day.is-today { box-shadow: 0 0 0 2px var(--text-main); font-weight: 700; }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--bg-soft);
+      color: var(--text-sub);
+      border: 1px solid var(--border-soft);
+      transition: all 0.2s;
+    }
+
+    .pill-tab.active {
+      background: var(--rose-400);
+      color: #fff;
+      border-color: var(--rose-400);
+    }
+
+    /* ==================== TAB 5: 3D FLIP QUOTE CARD ==================== */
+    .quote-stage {
+      perspective: 1200px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 26px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: var(--shadow-rose);
+    }
+
+    .flip-front {
+      background: linear-gradient(145deg, #E39EA9, #D88C9A 55%, #C67383);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .flip-front-inner {
+      border: 1.5px dashed rgba(255, 255, 255, 0.45);
+      border-radius: 18px;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .flip-back {
+      background: var(--bg-card);
+      border: 2px solid var(--rose-200);
+      transform: rotateY(180deg);
+      justify-content: space-between;
+      text-align: left;
+      align-items: stretch;
+    }
+
+    .quote-text {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.65;
+      margin: 14px 0;
+    }
+
+    .quote-action-box {
+      background: var(--rose-50);
+      border: 1px solid var(--rose-200);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    /* ==================== MODALS & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(74, 63, 53, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(74, 63, 53, 0.2);
+      animation: fadeIn 0.2s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(72px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 60;
+      background: var(--text-main);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .soft-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-soft);
+      margin: 14px 0;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .flex-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 12px; }
+    .text-sub { color: var(--text-sub); }
+    .text-muted { color: var(--text-muted); }
+    .font-bold { font-weight: 700; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 12px; }
+    .whitespace-pre { white-space: pre-line; }
+  </style>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#d48c95">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="照顧女友小助手">
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg class="svg-icon" viewBox="0 0 24 24" style="fill:currentColor;stroke:none;"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">照顧女友小助手</div>
+          <div class="brand-sub">100% 本機離線運行・把她的小細節放在心上</div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation (6 Tabs) -->
+      <nav class="desktop-nav" aria-label="主導覽">
+        <button class="desktop-nav-btn" data-nav="home" onclick="switchTab('home')">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>首頁
+        </button>
+        <button class="desktop-nav-btn" data-nav="anniversaries" onclick="switchTab('anniversaries')">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>紀念日
+        </button>
+        <button class="desktop-nav-btn" data-nav="period" onclick="switchTab('period')">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>經期照護
+        </button>
+        <button class="desktop-nav-btn" data-nav="notes" onclick="switchTab('notes')">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>備忘錄
+        </button>
+        <button class="desktop-nav-btn" data-nav="quotes" onclick="switchTab('quotes')">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 15.5l-3.2-2.8a2.3 2.3 0 0 1 3.2-3.2 2.3 2.3 0 0 1 3.2 3.2L12 15.5z"/></svg>語錄抽卡
+        </button>
+        <button class="desktop-nav-btn" data-nav="settings" onclick="switchTab('settings')">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>設定
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: HOME (NO QUOTE CARD HERE) ==================== -->
+    <section id="tab-home" class="tab-section">
+      <div class="stack">
+        <!-- Hero Together Card -->
+        <div class="hero-card">
+          <div class="hero-glow-1"></div>
+          <div class="hero-glow-2"></div>
+          <div class="hero-content">
+            <div>
+              <div class="couple-pill">
+                <span id="home-couple-names">我 ♥ 寶貝</span>
+                <span style="opacity:0.6;">|</span>
+                <span id="home-start-date">2025/05/20 起</span>
+              </div>
+              <div style="font-size:13px;opacity:0.9;">我們已經在一起</div>
+              <div class="flex-row" style="align-items:baseline;margin-top:4px;">
+                <span id="home-days-together" class="days-big">0</span>
+                <span style="font-size:18px;font-weight:600;opacity:0.92;">天</span>
+              </div>
+              <div id="home-ymd" style="font-size:14px;opacity:0.92;margin-top:6px;font-weight:500;">0 年 0 個月 0 天</div>
+            </div>
+
+            <div class="milestone-box">
+              <div class="flex-between" style="font-size:12px;opacity:0.9;">
+                <span>下一個里程碑</span>
+                <span id="home-milestone-pct">0%</span>
+              </div>
+              <div id="home-milestone-title" style="font-size:17px;font-weight:700;margin-top:4px;">在一起 100 天</div>
+              <div class="progress-track">
+                <div id="home-milestone-bar" class="progress-fill" style="width:0%;"></div>
+              </div>
+              <div class="flex-between" style="font-size:12px;">
+                <span id="home-milestone-date" style="opacity:0.9;">2026/01/01</span>
+                <span id="home-milestone-left" style="font-weight:700;">還有 0 天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Home Summary Grid: Next Anniversary + Period Summary -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div class="flex-row font-bold text-sm" style="color:var(--rose-500);">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                下一個紀念日
+              </div>
+              <button class="link-btn" onclick="switchTab('anniversaries')">查看全部 ›</button>
+            </div>
+            <div id="home-next-anniv"></div>
+          </div>
+
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div class="flex-row font-bold text-sm" style="color:var(--rose-500);">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                生理週期與今日照護
+              </div>
+              <button class="link-btn" onclick="switchTab('period')">完整指南 ›</button>
+            </div>
+            <div id="home-period-summary"></div>
+          </div>
+        </div>
+
+        <!-- Pinned Notes -->
+        <div class="card">
+          <div class="flex-between mb-3">
+            <div class="flex-row font-bold text-sm" style="color:var(--rose-500);">
+              <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+              置頂貼心備忘錄
+            </div>
+            <button class="link-btn" onclick="switchTab('notes')">管理備忘錄 ›</button>
+          </div>
+          <div id="home-pinned-notes" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ANNIVERSARIES ==================== -->
+    <section id="tab-anniversaries" class="tab-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">重要紀念日</h2>
+          <p class="section-desc">自動依日期排序，14 天內即將到來的日子會以乾燥玫瑰粉高亮提醒</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAnnivModal()">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新增紀念日
+        </button>
+      </div>
+      <div id="anniv-list" class="grid-2"></div>
+    </section>
+
+    <!-- ==================== TAB 3: PERIOD & CARE ==================== -->
+    <section id="tab-period" class="tab-section">
+      <div class="stack">
+        <div class="period-layout">
+          <!-- Status & Settings -->
+          <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="flex-between mb-3">
+                <span class="badge badge-rose">目前週期推算</span>
+                <button class="btn btn-rose-soft btn-sm" onclick="recordPeriodToday()">
+                  <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  記錄今天月經來
+                </button>
+              </div>
+              <div id="period-status-detail"></div>
+            </div>
+
+            <div>
+              <div class="divider"></div>
+              <div class="grid-3">
+                <div>
+                  <label class="label" for="input-period-last">上次經期開始日</label>
+                  <input type="date" id="input-period-last" class="input" onchange="updatePeriodSettings()" />
+                </div>
+                <div>
+                  <label class="label" for="input-period-cycle">週期天數 (天)</label>
+                  <input type="number" id="input-period-cycle" class="input" min="20" max="45" onchange="updatePeriodSettings()" />
+                </div>
+                <div>
+                  <label class="label" for="input-period-length">經期天數 (天)</label>
+                  <input type="number" id="input-period-length" class="input" min="2" max="10" onchange="updatePeriodSettings()" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Mini Calendar -->
+          <div class="card">
+            <div class="flex-between mb-3">
+              <div id="cal-month-label" class="font-bold" style="font-size:16px;">2026年 12月</div>
+              <div class="flex-row">
+                <button class="btn btn-soft btn-sm" onclick="changeCalMonth(-1)" aria-label="上個月">‹</button>
+                <button class="btn btn-soft btn-sm" onclick="resetCalMonth()">今天</button>
+                <button class="btn btn-soft btn-sm" onclick="changeCalMonth(1)" aria-label="下個月">›</button>
+              </div>
+            </div>
+            <div class="cal-weekdays">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div id="cal-grid" class="cal-grid"></div>
+            <div class="cal-legend">
+              <span><span class="legend-dot" style="background:var(--rose-400);"></span>經期中</span>
+              <span><span class="legend-dot" style="background:var(--rose-100);border:1px dashed var(--rose-400);"></span>預測經期</span>
+              <span><span class="legend-dot" style="background:#ECFDF5;border:1px solid #A7F3D0;"></span>濾泡期</span>
+              <span><span class="legend-dot" style="background:#EFF6FF;border:1px solid #BFDBFE;"></span>排卵期</span>
+              <span><span class="legend-dot" style="background:#FFFBEB;border:1px solid #FDE68A;"></span>黃體期 PMS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Care Tips -->
+        <div class="card">
+          <div class="flex-between flex-wrap mb-3">
+            <div>
+              <h3 class="font-bold" style="font-size:17px;">專屬照護小 Tips</h3>
+              <p class="text-xs text-sub">預設顯示目前階段的照護建議，也可點擊切換瀏覽其他階段</p>
+            </div>
+            <div id="phase-tip-tabs" class="pill-tabs"></div>
+          </div>
+          <div id="phase-tip-content" class="grid-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: NOTES ==================== -->
+    <section id="tab-notes" class="tab-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">貼心備忘錄</h2>
+          <p class="section-desc">記下她的喜好、雷區與願望，釘選項目會同步顯示在首頁</p>
+        </div>
+        <button class="btn btn-primary" onclick="openNoteModal()">
+          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新增備忘
+        </button>
+      </div>
+
+      <div class="card mb-3">
+        <input type="text" id="notes-search" class="input mb-3" placeholder="搜尋關鍵字（例如：飲料、香菜、熱敷、禮物...）" oninput="renderNotes()" />
+        <div id="notes-cat-filters" class="pill-tabs"></div>
+      </div>
+
+      <div id="notes-list" class="grid-2"></div>
+    </section>
+
+    <!-- ==================== TAB 5: COMFORT QUOTES (INDEPENDENT TAB) ==================== -->
+    <section id="tab-quotes" class="tab-section">
+      <div class="stack">
+        <div class="section-header" style="margin-bottom:0;">
+          <div>
+            <h2 class="section-title">安撫語錄抽卡</h2>
+            <p class="section-desc">選擇當下情境，抽一張真誠不油膩的安撫小卡與貼心行動建議</p>
+          </div>
+        </div>
+
+        <!-- Category Filter -->
+        <div id="quote-cat-filters" class="pill-tabs"></div>
+
+        <!-- 3D Flip Card Stage -->
+        <div class="quote-stage">
+          <div id="quote-flip-card" class="flip-card" onclick="handleCardClick()">
+            <!-- Front Face -->
+            <div class="flip-face flip-front">
+              <div class="flip-front-inner">
+                <svg class="svg-icon" style="width:44px;height:44px;fill:rgba(255,255,255,0.25);" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                <div style="font-size:20px;font-weight:700;letter-spacing:0.04em;">點擊抽取安撫小卡</div>
+                <div style="font-size:13px;opacity:0.9;">給她一點剛好的溫柔與陪伴</div>
+              </div>
+            </div>
+
+            <!-- Back Face -->
+            <div class="flip-face flip-back">
+              <div class="flex-between">
+                <span id="quote-card-cat" class="badge badge-rose">日常哄開心</span>
+                <span id="quote-card-tag" class="text-xs text-muted">內建語錄</span>
+              </div>
+
+              <div id="quote-card-text" class="quote-text">
+                點擊下方按鈕，為她抽一張專屬安撫語錄吧！
+              </div>
+
+              <div class="quote-action-box">
+                <div class="text-xs font-bold" style="color:var(--rose-600);margin-bottom:4px;">推薦搭配行動</div>
+                <div id="quote-card-action">給她一個安靜且溫暖的擁抱。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex-row flex-wrap" style="justify-content:center;gap:10px;">
+          <button class="btn btn-primary" onclick="drawQuoteCard()">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span id="draw-btn-label">抽一張安撫卡</span>
+          </button>
+          <button id="copy-quote-btn" class="btn btn-soft" onclick="copyCurrentQuote()" style="display:none;">
+            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            複製語錄
+          </button>
+        </div>
+
+        <!-- Collapsible Custom Quotes Manager -->
+        <div class="card">
+          <div class="flex-between" style="cursor:pointer;" onclick="toggleCustomQuotesPanel()">
+            <div>
+              <h3 class="font-bold text-sm">管理 / 新增自訂語錄</h3>
+              <p class="text-xs text-sub">寫下屬於你們兩人的專屬暗號、哄人金句與行動</p>
+            </div>
+            <span id="custom-panel-arrow" class="badge badge-gray">展開 ▾</span>
+          </div>
+
+          <div id="custom-quotes-panel" style="display:none;margin-top:16px;">
+            <form onsubmit="addCustomQuote(event)" class="soft-box mb-3">
+              <div class="grid-2 mb-2">
+                <div>
+                  <label class="label" for="cq-cat">情境分類</label>
+                  <select id="cq-cat" class="select">
+                    <option value="經期不適">經期不適</option>
+                    <option value="壓力疲憊">壓力疲憊</option>
+                    <option value="撒嬌求和">撒嬌求和</option>
+                    <option value="日常哄開心">日常哄開心</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label" for="cq-action">推薦搭配行動 *</label>
+                  <input type="text" id="cq-action" class="input" required placeholder="例如：幫她買一杯熱的鮮奶茶" />
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="label" for="cq-text">安撫語錄內容 *</label>
+                <textarea id="cq-text" class="textarea" rows="2" required placeholder="輸入想對她說的話..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">加入抽卡池</button>
+            </form>
+
+            <div class="text-xs font-bold text-sub mb-2">已新增的自訂語錄（<span id="custom-quote-count">0</span> 則）</div>
+            <div id="custom-quotes-list" class="stack" style="gap:8px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SETTINGS ==================== -->
+    <section id="tab-settings" class="tab-section">
+      <div class="stack">
+        <!-- Offline Privacy Badge -->
+        <div class="card" style="background:linear-gradient(135deg,#F0FDF4,#FFFBF7);border-color:#BBF7D0;">
+          <div class="flex-row" style="align-items:flex-start;gap:12px;">
+            <div style="width:40px;height:40px;border-radius:12px;background:#DCFCE7;color:#15803D;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <div>
+              <div class="font-bold" style="color:#166534;font-size:15px;">100% 本機離線運行・隱私零上傳</div>
+              <p class="text-xs" style="color:#15803D;margin-top:4px;">
+                本程式為純單一 HTML 檔案，未引用任何外部資源，所有交往日期、經期紀錄、備忘錄與自訂語錄皆僅儲存於你裝置的瀏覽器本機空間（localStorage），絕不發送任何網路請求。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Settings -->
+        <div class="card">
+          <h3 class="font-bold mb-3" style="font-size:16px;">交往資訊設定</h3>
+          <div class="grid-3">
+            <div>
+              <label class="label" for="set-my-name">你的暱稱</label>
+              <input type="text" id="set-my-name" class="input" />
+            </div>
+            <div>
+              <label class="label" for="set-gf-name">女友暱稱</label>
+              <input type="text" id="set-gf-name" class="input" />
+            </div>
+            <div>
+              <label class="label" for="set-start-date">交往開始日期</label>
+              <input type="date" id="set-start-date" class="input" />
+            </div>
+          </div>
+          <div class="mt-4">
+            <button class="btn btn-primary" onclick="saveProfile()">儲存交往資訊</button>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="card">
+          <h3 class="font-bold mb-2" style="font-size:16px;">資料備份與還原</h3>
+          <p class="text-sm text-sub mb-3">更換手機或清除瀏覽器資料前，請先匯出 JSON 備份檔保存。</p>
+          <div class="flex-row flex-wrap" style="gap:10px;">
+            <button class="btn btn-soft" onclick="exportJSON()">
+              <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              匯出備份 (JSON)
+            </button>
+            <label class="btn btn-soft" style="cursor:pointer;">
+              <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              匯入還原 (JSON)
+              <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;" />
+            </label>
+            <button class="btn btn-danger-soft" onclick="confirmReset()" style="margin-left:auto;">重設為範例資料</button>
+          </div>
+        </div>
+
+        <!-- Mobile Offline Usage Guide -->
+        <div class="card">
+          <h3 class="font-bold mb-2" style="font-size:16px;">手機離線使用教學</h3>
+          <div class="grid-2 mt-3">
+            <div class="soft-box">
+              <div class="font-bold text-sm mb-2">iPhone (iOS)</div>
+              <ol class="text-xs text-sub" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+                <li>將此 <code>gf_care_assistant.html</code> 檔案透過 AirDrop 或 iCloud 傳送到 iPhone 的「檔案」App。</li>
+                <li>點擊檔案以預覽或透過 Safari 開啟，即可在完全無網路狀態下直接使用。</li>
+                <li>若想放上桌面像 App 一樣使用，可將檔案放於本機簡易伺服器或私人靜態網頁後，在 Safari 點擊「分享」→「加入主畫面」。</li>
+              </ol>
+            </div>
+            <div class="soft-box">
+              <div class="font-bold text-sm mb-2">Android 手機</div>
+              <ol class="text-xs text-sub" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+                <li>將此 HTML 檔案下載並存到手機「下載 (Download)」資料夾。</li>
+                <li>點選檔案並選擇使用 <strong>Chrome</strong> 或其他瀏覽器開啟。</li>
+                <li>在 Chrome 右上角選單點擊「加入主畫面」或「書籤」，之後斷網也能一鍵開啟並保留所有本機紀錄。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV (6 TABS) ==================== -->
+  <nav class="mobile-nav" aria-label="手機版導覽">
+    <button class="mobile-nav-btn" data-nav="home" onclick="switchTab('home')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>首頁</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="anniversaries" onclick="switchTab('anniversaries')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>紀念日</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="period" onclick="switchTab('period')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      <span>經期</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="notes" onclick="switchTab('notes')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>備忘錄</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="quotes" onclick="switchTab('quotes')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 15.5l-3.2-2.8a2.3 2.3 0 0 1 3.2-3.2 2.3 2.3 0 0 1 3.2 3.2L12 15.5z"/></svg>
+      <span>抽卡</span>
+    </button>
+    <button class="mobile-nav-btn" data-nav="settings" onclick="switchTab('settings')">
+      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>設定</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Anniversary Modal -->
+  <div id="modal-anniv" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="flex-between mb-3">
+        <h3 id="modal-anniv-title" class="font-bold" style="font-size:17px;">新增紀念日</h3>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-anniv')">✕</button>
+      </div>
+      <form id="form-anniv" onsubmit="saveAnniv(event)" class="stack" style="gap:12px;">
+        <input type="hidden" id="anniv-id" />
+        <div>
+          <label class="label" for="anniv-title">紀念日名稱 *</label>
+          <input type="text" id="anniv-title" class="input" required placeholder="例如：女友生日、交往週年" />
+        </div>
+        <div>
+          <label class="label" for="anniv-date">日期 *</label>
+          <input type="date" id="anniv-date" class="input" required />
+        </div>
+        <label class="flex-row text-sm" style="cursor:pointer;">
+          <input type="checkbox" id="anniv-repeat" checked style="width:16px;height:16px;accent-color:var(--rose-500);" />
+          每年重複提醒
+        </label>
+        <div>
+          <label class="label" for="anniv-note">備註 / 慶祝想法</label>
+          <textarea id="anniv-note" class="textarea" rows="3" placeholder="想訂的餐廳或禮物點子..."></textarea>
+        </div>
+        <div class="flex-row" style="justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modal-anniv')">取消</button>
+          <button type="submit" class="btn btn-primary">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Note Modal -->
+  <div id="modal-note" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="flex-between mb-3">
+        <h3 id="modal-note-title" class="font-bold" style="font-size:17px;">新增備忘錄</h3>
+        <button class="btn btn-soft btn-sm" onclick="closeModal('modal-note')">✕</button>
+      </div>
+      <form id="form-note" onsubmit="saveNote(event)" class="stack" style="gap:12px;">
+        <input type="hidden" id="note-id" />
+        <div>
+          <label class="label" for="note-cat">分類標籤</label>
+          <select id="note-cat" class="select">
+            <option value="飲食喜好">飲食喜好</option>
+            <option value="雷區地雷">雷區地雷</option>
+            <option value="願望清單">願望清單</option>
+            <option value="生活習慣">生活習慣</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div>
+          <label class="label" for="note-title">標題 *</label>
+          <input type="text" id="note-title" class="input" required placeholder="例如：飲料甜度冰塊" />
+        </div>
+        <div>
+          <label class="label" for="note-content">內容 *</label>
+          <textarea id="note-content" class="textarea" rows="4" required placeholder="寫下詳細細節..."></textarea>
+        </div>
+        <label class="flex-row text-sm" style="cursor:pointer;">
+          <input type="checkbox" id="note-pinned" style="width:16px;height:16px;accent-color:var(--rose-500);" />
+          釘選置頂（同步顯示於首頁）
+        </label>
+        <div class="flex-row" style="justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modal-note')">取消</button>
+          <button type="submit" class="btn btn-primary">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No native alert/confirm) -->
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="modal-box" style="max-width:340px;text-align:center;">
+      <h3 id="confirm-title" class="font-bold" style="font-size:17px;">確定要執行嗎？</h3>
+      <p id="confirm-msg" class="text-sm text-sub mt-2 mb-3">此動作無法復原。</p>
+      <div class="flex-row" style="justify-content:center;gap:10px;margin-top:16px;">
+        <button class="btn btn-soft" style="flex:1;" onclick="closeModal('modal-confirm')">取消</button>
+        <button id="confirm-ok" class="btn btn-primary" style="flex:1;">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">已儲存</div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'gf_care_offline_v2';
+
+    /* ==================== DATE HELPERS ==================== */
+    function toDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function parseDate(str) {
+      if (!str) return getToday();
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function getToday() {
+      const n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+    function diffDays(a, b) {
+      return Math.round((a - b) / 86400000);
+    }
+    function addDays(d, n) {
+      const r = new Date(d);
+      r.setDate(r.getDate() + n);
+      return r;
+    }
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    /* ==================== BUILT-IN DATABASES ==================== */
+    const PHASE_TIPS = {
+      menstrual: {
+        key: 'menstrual',
+        name: '經期中',
+        badge: 'badge-rose',
+        summary: '身體較虛弱、容易腹痛或疲倦，需要滿滿的溫暖與陪伴。',
+        diet: [
+          '多喝溫熱水、紅豆紫米湯、黑糖薑茶或溫熱鮮奶。',
+          '避免冰飲、生冷食物（生魚片、沙拉）與過辣刺激物。',
+          '適量補充含鐵食物（牛肉、菠菜）與少量黑巧克力舒緩不適。'
+        ],
+        emotion: [
+          '荷爾蒙下降容易感到無力或委屈，多傾聽、少講大道理。',
+          '主動問候：「今天肚子還好嗎？想吃什麼我幫你買。」',
+          '給她多一點賴床與放空的時間，不要催促行程。'
+        ],
+        actions: [
+          '主動準備暖暖包、熱敷袋，或幫忙輕輕熱敷下腹部。',
+          '主動包辦家事、提重物，出門時記得帶件薄外套。',
+          '確認她的衛生棉與止痛藥存量是否足夠。'
+        ]
+      },
+      follicular: {
+        key: 'follicular',
+        name: '濾泡期（活力期）',
+        badge: 'badge-green',
+        summary: '經期剛結束，精神、氣色與心情都在最佳狀態！',
+        diet: [
+          '適合補充優質蛋白質與新鮮蔬果，把元氣補回來。',
+          '代謝較好，非常適合一起去探訪口袋名單的美食餐廳。',
+          '多喝水並維持均衡飲食。'
+        ],
+        emotion: [
+          '心情開朗有活力，最適合安排約會、小旅行或戶外活動。',
+          '趁她氣色好時多誇獎她的穿搭，幫她拍美美的照片。',
+          '適合一起討論未來的旅行計畫或共同目標。'
+        ],
+        actions: [
+          '規劃一場週末小約會、看展、踏青或一起運動。',
+          '帶她去吃之前一直想去的咖啡廳或甜點店。',
+          '準備一個不經意的小驚喜，增加生活儀式感。'
+        ]
+      },
+      ovulation: {
+        key: 'ovulation',
+        name: '排卵期',
+        badge: 'badge-blue',
+        summary: '體溫微升，少數人會有輕微下腹悶脹感，整體依然有活力。',
+        diet: [
+          '多喝水、補充膳食纖維與清淡飲食，減少身體水腫。',
+          '可攝取堅果、酪梨等健康油脂與維生素 B 群。',
+          '避免過鹹的重口味宵夜。'
+        ],
+        emotion: [
+          '感官較敏銳，渴望親密感與被重視的感覺。',
+          '多給她擁抱與言語上的肯定，增加彼此互動溫度。',
+          '若她覺得下腹微悶，貼心提醒她多休息。'
+        ],
+        actions: [
+          '安排浪漫一點的晚餐或飯後散步，享受兩人世界。',
+          '睡前幫她按摩肩頸或小腿放鬆。',
+          '留意她的身體微變化，保持溫柔體貼。'
+        ]
+      },
+      luteal: {
+        key: 'luteal',
+        name: '黃體期（PMS 敏感期）',
+        badge: 'badge-amber',
+        summary: '經前症候群好發期，容易水腫、嗜睡、嘴饞或情緒起伏大。',
+        diet: [
+          '減少高糖、高鹽與油炸物，避免加重水腫與長痘痘。',
+          '想吃甜食時，可準備香蕉、堅果、燕麥或溫熱無糖可可。',
+          '多補充鈣與鎂（牛奶、深綠色蔬菜）有助穩定情緒。'
+        ],
+        emotion: [
+          '她可能會沒來由地煩躁或想哭，這是荷爾蒙影響，千萬別硬碰硬！',
+          '開啟「無條件順毛模式」：先安撫情緒、抱抱她，再慢慢聊。',
+          '多一點耐心，避免在這幾天翻舊帳或討論壓力大的話題。'
+        ],
+        actions: [
+          '提前備好她喜歡的零食、黑糖飲與衛生用品。',
+          '減少熬夜行程，陪她在家看輕鬆的劇或早點休息。',
+          '溫柔提醒她最近快來了，出門包包可先放備用護墊。'
+        ]
+      }
+    };
+
+    // 120 Built-in Taiwanese Daily-Tone Comfort Quotes (30 per category)
+    const BUILTIN_QUOTES = [
+      // ==================== 經期不適 (30 句) ====================
+      { id: 'bq-1', category: '經期不適', text: '今天什麼都不用管，你負責窩著休息就好，剩下的交給我。', action: '默默去泡一杯熱黑糖薑茶或溫鮮奶遞給她。' },
+      { id: 'bq-2', category: '經期不適', text: '肚子痛一定超不舒服的，我陪你躺一下，想睡就睡沒關係。', action: '幫她準備熱敷袋或暖暖包敷在下腹部。' },
+      { id: 'bq-3', category: '經期不適', text: '生理期本來就會比較累、心情也容易悶，你想發脾氣或賴床都很合理。', action: '主動包辦今天所有的家事與外送取餐。' },
+      { id: 'bq-4', category: '經期不適', text: '現在有想吃什麼熱熱的嗎？紅豆湯、熱可可還是鹹酥雞（微辣），我去買。', action: '照她的點餐去買宵夜或熱飲，記得備註去冰或熱飲。' },
+      { id: 'bq-5', category: '經期不適', text: '辛苦你每個月都要承受這種不舒服，今天我的手借你當暖暖包。', action: '把自己的手搓熱，輕輕幫她捂著肚子或暖手。' },
+      { id: 'bq-6', category: '經期不適', text: '腰會不會酸？你趴著一下，我幫你輕輕按一按後腰。', action: '用溫熱的掌心輕輕按揉她的下背部與腰側。' },
+      { id: 'bq-7', category: '經期不適', text: '今天出門別穿太少，冷氣房很冷，我的外套先給你披著。', action: '出門前主動幫她多帶一件薄外套或圍巾。' },
+      { id: 'bq-8', category: '經期不適', text: '不想動就不要勉強出門了，我們改在家叫外送配劇也很棒。', action: '主動取消或延後比較累人的戶外行程，改為居家陪伴。' },
+      { id: 'bq-9', category: '經期不適', text: '衛生棉跟止痛藥還夠嗎？不用不好意思，需要什麼我現在就去藥妝店買。', action: '記下她常用的品牌與公分數，隨時能幫她補貨。' },
+      { id: 'bq-10', category: '經期不適', text: '水腫一點點而已我根本看不出來，你現在看起來還是很可愛。', action: '別開她水腫或長痘痘的玩笑，真心誇獎她氣色柔和。' },
+      { id: 'bq-11', category: '經期不適', text: '頭暈暈的就先別滑手機了，靠在我肩膀上閉眼睛休息十分鐘。', action: '把室內燈光調暗一點，讓她靠著安靜閉目養神。' },
+      { id: 'bq-12', category: '經期不適', text: '我知道你現在很不舒服，不用硬撐著回我訊息，好好睡一覺最重要。', action: '若不在身邊，傳個貼心訊息後讓她安心睡覺，不催回。' },
+      { id: 'bq-13', category: '經期不適', text: '今天想吃甜食就吃吧，生理期本來就需要一點快樂荷爾蒙。', action: '幫她準備一小塊黑巧克力或溫熱的紅豆紫米粥。' },
+      { id: 'bq-14', category: '經期不適', text: '晚上睡覺如果怕外漏睡不好，床單弄髒也沒關係，我來洗就好。', action: '給她滿滿的安全感，讓她不用擔心弄髒床單而焦慮。' },
+      { id: 'bq-15', category: '經期不適', text: '腳冰冰的對不對？快把腳伸進被子裡，我幫你捂熱。', action: '幫她拿雙舒服的室內襪，或用被子把她的腳包好。' },
+      { id: 'bq-16', category: '經期不適', text: '這幾天走路我們慢慢走，不用趕時間，累了就隨時坐下來休息。', action: '牽著她的手放慢步伐，主動幫她提包包與重物。' },
+      { id: 'bq-17', category: '經期不適', text: '你剛剛是不是又偷喝冰的？好啦只准喝兩口，剩下的換這杯溫的。', action: '溫柔提醒而不是碎念，順手遞上一杯溫開水。' },
+      { id: 'bq-18', category: '經期不適', text: '如果痛到受不了千萬不要硬忍，我們吃顆止痛藥，真的不行我帶你去看醫生。', action: '倒一杯溫水並把她慣用的止痛藥拿到床邊。' },
+      { id: 'bq-19', category: '經期不適', text: '今天的心情是不是灰灰的？沒關係，我把我的好心情分你一半。', action: '挑一部她喜歡的輕鬆喜劇或可愛動物影片陪她看。' },
+      { id: 'bq-20', category: '經期不適', text: '你先去洗個熱水澡放鬆一下，吹頭髮的事情交給我來就好。', action: '等她洗完澡後，主動幫她把頭髮吹乾。' },
+      { id: 'bq-21', category: '經期不適', text: '這幾天胃口不好嗎？我們吃清淡一點的熱湯麵或粥好不好？', action: '幫她點一碗熱呼呼的雞湯、蛤蜊湯或暖胃粥品。' },
+      { id: 'bq-22', category: '經期不適', text: '不管你現在多想耍賴、多沒耐心，我這幾天都開無敵防護罩接住你。', action: '保持溫柔與耐心，她碎念時笑著點頭附和。' },
+      { id: 'bq-23', category: '經期不適', text: '暖暖包不熱了跟我說，我包包裡還有備用的。', action: '出門時在自己包包裡多放兩個暖暖包與衛生紙。' },
+      { id: 'bq-24', category: '經期不適', text: '今天上班上課已經很辛苦了，回家就當一隻廢貓窩在沙發上吧。', action: '把抱枕、小毯子和溫水都擺到她伸手就拿得到的地方。' },
+      { id: 'bq-25', category: '經期不適', text: '不用擔心麻煩我，照顧本來就不舒服的你，是我最應該做的事。', action: '主動詢問她還需要什麼，讓她安心依賴你。' },
+      { id: 'bq-26', category: '經期不適', text: '肚子悶悶的時候真的很煩，來，我抱著你拍拍背，會不會好一點？', action: '輕輕抱住她並有節奏地輕拍她的背安撫情緒。' },
+      { id: 'bq-27', category: '經期不適', text: '今天晚餐我來處理，你只要負責點菜跟等著開動就好。', action: '不管是下廚或叫外送，都先選她生理期能吃的熱食。' },
+      { id: 'bq-28', category: '經期不適', text: '等你這幾天過了、元氣恢復了，我再帶你去吃你最愛的冰跟大餐！', action: '把她現在不能吃的美食先記進備忘錄，約好之後去吃。' },
+      { id: 'bq-29', category: '經期不適', text: '晚上早點睡好不好？我陪你一起躺著，滑手機都不出聲吵你。', action: '配合她的作息早點上床休息，減少熬夜。' },
+      { id: 'bq-30', category: '經期不適', text: '每個月都有這幾天真的辛苦你了，謝謝你總是這麼堅強，但在我面前不用堅強。', action: '給她一個額頭吻，輕聲祝她今晚好眠。' },
+
+      // ==================== 壓力疲憊 (30 句) ====================
+      { id: 'bq-31', category: '壓力疲憊', text: '你已經很努力了，今天先到這裡就好，剩下的明天再說。', action: '給她一個不講話、安靜且紮實的 30 秒擁抱。' },
+      { id: 'bq-32', category: '壓力疲憊', text: '累了就靠過來吧，不用一直撐著當大人，在我面前可以盡情耍廢。', action: '幫她按摩緊繃的肩膀與後頸 5 分鐘。' },
+      { id: 'bq-33', category: '壓力疲憊', text: '今天遇到討厭的事了嗎？如果你想抱怨我隨時都在聽，不想講我就安靜陪你。', action: '放下手機，專心聽她說話，不急著給建議，只站在她這邊。' },
+      { id: 'bq-34', category: '壓力疲憊', text: '就算今天表現不完美也沒關係，你對我來說永遠都很棒。', action: '幫她放好熱水或準備好睡衣，讓她早點洗澡放鬆。' },
+      { id: 'bq-35', category: '壓力疲憊', text: '這陣子真的辛苦你了，週末我們什麼行程都不排，睡到自然醒好不好？', action: '順手幫她買她最愛吃的小甜點當作下班小驚喜。' },
+      { id: 'bq-36', category: '壓力疲憊', text: '那些讓你煩心的人真的不懂你的好，別拿別人的錯來懲罰自己。', action: '陪她一起同仇敵愾吐槽一下，幫她把委屈發洩出來。' },
+      { id: 'bq-37', category: '壓力疲憊', text: '今天電量是不是已經剩 1% 了？快過來充電，我借你充到滿格。', action: '張開雙手把她抱進懷裡，輕輕拍拍她的頭。' },
+      { id: 'bq-38', category: '壓力疲憊', text: '想哭就哭出來沒關係，不用忍著，哭完眼睛腫了我也覺得你可愛。', action: '默默遞上衛生紙，安靜陪在身邊不催促她解釋。' },
+      { id: 'bq-39', category: '壓力疲憊', text: '今晚不要再看工作訊息了，把通知關掉，這幾個小時只屬於我們。', action: '帶她去家裡附近散步吹吹風，暫時抽離工作環境。' },
+      { id: 'bq-40', category: '壓力疲憊', text: '我知道你對自己要求很高，但偶爾考 60 分、偶爾偷懶一下真的沒關係。', action: '肯定她最近完成的每一件小事，幫她建立信心。' },
+      { id: 'bq-41', category: '壓力疲憊', text: '今天晚餐想吃點重口味的發洩一下嗎？炸雞、火鍋還是燒肉，我請客。', action: '帶她去吃一頓能釋放壓力的療癒美食。' },
+      { id: 'bq-42', category: '壓力疲憊', text: '如果覺得事情多到做不完，我們一起列個清單，能幫你的我都幫你分擔。', action: '主動詢問有沒有你能幫忙跑腿、查資料或分擔的小事。' },
+      { id: 'bq-43', category: '壓力疲憊', text: '你今天回家的路上有沒有覺得特別累？下次加班跟我說，我去接你。', action: '在她加班或晚歸時，主動去車站或公司樓下接她。' },
+      { id: 'bq-44', category: '壓力疲憊', text: '不需要每件事都做到讓所有人滿意，你只要先照顧好自己的心情就好。', action: '泡一杯無咖啡因的花茶或溫牛奶幫她放鬆神經。' },
+      { id: 'bq-45', category: '壓力疲憊', text: '看你這麼累我真的好心疼，今天回家先別急著整理東西，放著我來收。', action: '主動把客廳桌面、碗盤或衣服整理好。' },
+      { id: 'bq-46', category: '壓力疲憊', text: '壓力大的時候腦袋會一直轉，我們來聽點輕音樂，我幫你按按太陽穴。', action: '輕柔地幫她按摩太陽穴與頭皮，舒緩緊繃感。' },
+      { id: 'bq-47', category: '壓力疲憊', text: '就算全世界都在催你往前跑，在我這裡你隨時都可以停下來喘口氣。', action: '給她一段不被打擾的獨處或放空時間。' },
+      { id: 'bq-48', category: '壓力疲憊', text: '今天能撐到下班已經超厲害了，給自己一個大大的讚！', action: '用輕鬆幽默的口氣幫她拍手鼓勵，緩和沉重氣氛。' },
+      { id: 'bq-49', category: '壓力疲憊', text: '別怕失敗，就算真的搞砸了，天也不會塌下來，而且我都會在旁邊陪你收拾。', action: '握緊她的手，讓她知道你有承擔的肩膀。' },
+      { id: 'bq-50', category: '壓力疲憊', text: '你最近睡眠品質不太好對不對？今晚我把香氛點起來，陪你早點睡。', action: '幫她準備眼罩、護手霜或點上她喜歡的木質調香氛。' },
+      { id: 'bq-51', category: '壓力疲憊', text: '不用擔心把負能量傳給我，我們是隊友，你的不開心我本來就該一起分擔。', action: '耐心聽完她的煩惱，不要露出不耐煩或敷衍的樣子。' },
+      { id: 'bq-52', category: '壓力疲憊', text: '如果今天真的不想講話，我們就各自滑手機但腳靠在一起，這樣也很好。', action: '安靜待在她身邊，給予無壓力的陪伴。' },
+      { id: 'bq-53', category: '壓力疲憊', text: '你走過的每一步都很踏實，現在只是暫時的低潮，過一陣子回頭看都會沒事的。', action: '溫柔地幫她梳理情緒，提醒她過去也曾克服過難關。' },
+      { id: 'bq-54', category: '壓力疲憊', text: '今天辛苦了，幫你叫了一杯你最愛的手搖飲，喝一口甜的消消氣吧。', action: '照備忘錄裡的甜度冰塊，悄悄買一杯她最愛的飲料。' },
+      { id: 'bq-55', category: '壓力疲憊', text: '別再責怪自己了，當時的你已經做了當下最好的選擇。', action: '幫她打斷自我懷疑的迴圈，把焦點拉回休息。' },
+      { id: 'bq-56', category: '壓力疲憊', text: '小腿是不是站得很酸？把腳翹到我腿上，我幫你捏一捏。', action: '幫她按揉小腿肚與腳底，舒緩一整天的疲勞。' },
+      { id: 'bq-57', category: '壓力疲憊', text: '等這波忙完，我們去海邊或山上住一晚，徹底放空好不好？', action: '開始物色一間放鬆的民宿，給她一個值得期待的小目標。' },
+      { id: 'bq-58', category: '壓力疲憊', text: '你不是一個人，不管遇到什麼鳥事，轉頭我都在。', action: '從背後輕輕環抱住她，下巴靠在她肩上。' },
+      { id: 'bq-59', category: '壓力疲憊', text: '今天不需要當有效率的大人，當我身邊快樂的小朋友就好。', action: '陪她玩個輕鬆的小遊戲或看部無腦綜藝節目大笑一場。' },
+      { id: 'bq-60', category: '壓力疲憊', text: '謝謝你這麼努力過生活，但記得也要留一點溫柔給自己，晚安。', action: '睡前幫她蓋好被子，輕聲道一聲晚安。' },
+
+      // ==================== 撒嬌求和 (30 句) ====================
+      { id: 'bq-61', category: '撒嬌求和', text: '對不起嘛，剛剛是我太笨沒顧到你的感受，不要不理我好不好？', action: '主動牽起她的手，態度誠懇地直接道歉不找藉口。' },
+      { id: 'bq-62', category: '撒嬌求和', text: '我知道你生氣是因為在乎我，我不應該讓你這麼委屈，給我一個補償你的機會。', action: '具體說出自己哪裡做得不好，並約定下次怎麼改進。' },
+      { id: 'bq-63', category: '撒嬌求和', text: '吵架的時候我只想著贏，但其實我最怕的是你難過，我們和好吧。', action: '輕輕從背後抱住她，語氣放軟跟她撒個嬌。' },
+      { id: 'bq-64', category: '撒嬌求和', text: '給你三秒鐘決定要罰我請吃大餐，還是罰我幫你按摩一小時？', action: '立刻拿出行動兌現她選的「懲罰」，逗她笑出來。' },
+      { id: 'bq-65', category: '撒嬌求和', text: '不管怎麼樣，我都不想跟你冷戰過夜，抱一下我們把話好好說開，好嗎？', action: '買一杯她最愛喝的手搖飲當作「和好見面禮」。' },
+      { id: 'bq-66', category: '撒嬌求和', text: '剛剛我語氣太急了，對不起，我不應該對最喜歡的人這麼兇。', action: '放慢語速、語氣輕柔，眼神真誠地看著她道歉。' },
+      { id: 'bq-67', category: '撒嬌求和', text: '你生氣的樣子雖然還是很可愛，但我更喜歡看你笑的樣子，原諒我好不好？', action: '輕輕勾起她的小指頭，像小時候拉勾勾一樣求和。' },
+      { id: 'bq-68', category: '撒嬌求和', text: '我已經自我反省完畢了，錯的都是我，你可以打我兩下出氣，但不要不跟我說話。', action: '把手伸過去讓她輕輕拍兩下，用誠意化解僵局。' },
+      { id: 'bq-69', category: '撒嬌求和', text: '沒有跟你說話的這幾個小時，我覺得世界都變安靜無聊了，快回來理我。', action: '傳一張可愛的道歉貼圖，或親手寫一張小紙條遞給她。' },
+      { id: 'bq-70', category: '撒嬌求和', text: '我不是故意要惹你生氣的，只是我腦袋有時候轉不過來，你教我怎麼做會讓你更開心好嗎？', action: '認真記下她的在意點，下次避免踩到同一個雷區。' },
+      { id: 'bq-71', category: '撒嬌求和', text: '這次真的怪我太粗心，忘了你交代的小事，我已經記在手機裡了，不會再犯了！', action: '當場把她提醒過的事寫進這個小助手的備忘錄裡給她看。' },
+      { id: 'bq-72', category: '撒嬌求和', text: '你先別氣了，生氣會長皺紋也不舒服，氣完我們去吃你最愛的甜點消消氣。', action: '主動查好附近她喜歡的甜點店，帶她去吃一口甜的。' },
+      { id: 'bq-73', category: '撒嬌求和', text: '我知道你現在還在氣頭上，沒關係，我就在旁邊安靜等你，等你願意跟我說話。', action: '不逼她立刻消氣，倒一杯溫水放在她手邊靜靜陪著。' },
+      { id: 'bq-74', category: '撒嬌求和', text: '其實吵架的時候我心裡超慌的，我只是拉不下臉，現在我把面子丟掉了，抱一個吧。', action: '主動跨出第一步抱住她，打破彼此的僵持。' },
+      { id: 'bq-75', category: '撒嬌求和', text: '對不起讓你覺得被忽略了，你永遠都是我心裡最重要的第一順位。', action: '把手機收起來，專心陪她聊天或做她想做的事。' },
+      { id: 'bq-76', category: '撒嬌求和', text: '是我太講道理了，忘記女朋友是用來疼的不是用來辯論的，我投降！', action: '舉起雙手做投降狀，笑著承認自己太木頭。' },
+      { id: 'bq-77', category: '撒嬌求和', text: '你剛剛說的我都聽進去了，確實是我沒站在你的角度想，謝謝你願意告訴我。', action: '複述一次她生氣的點，讓她知道你是真的聽懂了。' },
+      { id: 'bq-78', category: '撒嬌求和', text: '拜託大人有大量，放過我這個笨蛋男朋友一次吧，我保證下次會更細心。', action: '用真誠又帶點撒嬌的眼神看著她，輕輕拉拉她的衣角。' },
+      { id: 'bq-79', category: '撒嬌求和', text: '我們拉勾勾，以後吵架可以生氣，但不能說傷人的話，也不能不理對方太久。', action: '等氣氛緩和後，溫柔地跟她約定好彼此的溝通方式。' },
+      { id: 'bq-80', category: '撒嬌求和', text: '看你委屈我比你還難受，對不起啦，來我懷裡哭一下或罵我兩句都行。', action: '張開雙手把她拉近，輕拍她的背安撫她的委屈。' },
+      { id: 'bq-81', category: '撒嬌求和', text: '今天全部聽你的，你往東我絕對不往西，當你的專屬小跟班一整天。', action: '主動幫她拿包、點餐、安排她喜歡的活動。' },
+      { id: 'bq-82', category: '撒嬌求和', text: '我剛剛真的講話沒經過大腦，收回那句笨話好不好？我其實超愛你的。', action: '立刻修正自己脫口而出的氣話，給她一個溫暖的擁抱。' },
+      { id: 'bq-83', category: '撒嬌求和', text: '如果你還在生氣，我就每隔十分鐘來抱你一次，直到你笑出來為止。', action: '用溫柔不煩人的方式靠近她，逗她嘴角失守。' },
+      { id: 'bq-84', category: '撒嬌求和', text: '吵架不是為了分出對錯，是為了讓我們更懂彼此，我現在更懂你在意什麼了。', action: '在冷靜之後好好聊一聊，讓感情比吵架前更靠近。' },
+      { id: 'bq-85', category: '撒嬌求和', text: '這張「無條件聽話兌換券」送給你，隨時生效，現在就消消氣吧？', action: '真的拿一張便條紙手寫一張兌換券送給她。' },
+      { id: 'bq-86', category: '撒嬌求和', text: '對不起嘛，你連眉頭都皺起來了，讓我幫你把眉頭揉開好不好？', action: '用指腹輕輕幫她撫平緊皺的眉頭。' },
+      { id: 'bq-87', category: '撒嬌求和', text: '沒有你的笑容，我覺得今天過得一點都不完整，賞我一個微笑吧。', action: '做個可愛的小表情或講一個她聽了會笑的冷笑話。' },
+      { id: 'bq-88', category: '撒嬌求和', text: '我承認剛剛是我太幼稚了，謝謝你總是包容我這麼多，這次換我好好哄你。', action: '主動包辦今晚的家事或幫她準備宵夜。' },
+      { id: 'bq-89', category: '撒嬌求和', text: '就算吵架了，我心裡還是一直想著你有沒有吃飽、會不會冷。', action: '就算在鬧彆扭，也默默幫她留一份她愛吃的食物。' },
+      { id: 'bq-90', category: '撒嬌求和', text: '我們和好吧，我真的好喜歡你，一秒鐘都不想浪費在跟你生氣上。', action: '給她一個大大的擁抱，牽起她的手繼續往前走。' },
+
+      // ==================== 日常哄開心 (30 句) ====================
+      { id: 'bq-91', category: '日常哄開心', text: '你今天怎麼這麼可愛，害我剛剛一直忍不住偷看你。', action: '趁她不注意時摸摸她的頭，給她一個大大的微笑。' },
+      { id: 'bq-92', category: '日常哄開心', text: '剛剛看到這家店就想到你，感覺你一定會喜歡，下次帶你去吃！', action: '把餐廳或景點存進備忘錄的願望清單，並約好日期。' },
+      { id: 'bq-93', category: '日常哄開心', text: '跟你在一起之後，連平常無聊的日常都變得很值得期待。', action: '走路時自然地換到靠馬路那一側，牽緊她的手。' },
+      { id: 'bq-94', category: '日常哄開心', text: '不管今天發生什麼事，只要看到你笑，我就覺得一切都很值得。', action: '幫她拍一張自然可愛的照片，並真心誇獎她。' },
+      { id: 'bq-95', category: '日常哄開心', text: '今天想吃什麼都可以，我當你的專屬外送員兼司機！', action: '提前查好 2～3 間她會喜歡的餐廳讓她直接選。' },
+      { id: 'bq-96', category: '日常哄開心', text: '你今天這套穿搭好好看，顏色很襯你，整個人都在發光耶！', action: '具體誇獎她今天的衣服、髮型、妝容或小飾品。' },
+      { id: 'bq-97', category: '日常哄開心', text: '我剛剛在路上看到一朵很可愛的雲，第一時間就想拍給你看。', action: '平常看到有趣的小事物隨手拍張照分享給她。' },
+      { id: 'bq-98', category: '日常哄開心', text: '你吃東西的時候看起來好幸福，害我也覺得這頓飯變得更好吃了。', action: '把盤子裡最後一口好吃的留給她，或幫她剝蝦挑刺。' },
+      { id: 'bq-99', category: '日常哄開心', text: '有你在身邊真好，連一起去全聯買菜我都覺得像在約會。', action: '逛超市時一起挑零食，自然地幫她提購物袋。' },
+      { id: 'bq-100', category: '日常哄開心', text: '突然好想抱你一下，沒有特別的原因，就是覺得你很棒。', action: '在平凡的日常裡突然給她一個毫無預警的擁抱。' },
+      { id: 'bq-101', category: '日常哄開心', text: '你今天香香的，是不是換了新的洗髮精或護手霜？好好聞喔。', action: '留意她身上的小變化並說出來，讓她覺得被用心注意。' },
+      { id: 'bq-102', category: '日常哄開心', text: '謝謝你出現在我的生命裡，讓我每天都有理由變得更溫柔。', action: '在不是紀念日的普通日子裡，寫一張小卡片塞在她包包。' },
+      { id: 'bq-103', category: '日常哄開心', text: '我們好像越來越有默契了，剛剛我正想說的話，你竟然直接講出來了！', action: '和她擊個掌，享受兩人之間的專屬小默契。' },
+      { id: 'bq-104', category: '日常哄開心', text: '你認真做事情的樣子超迷人，我可以在旁邊當你的頭號粉絲嗎？', action: '在她專注工作或興趣時，安靜遞上一杯水不打擾她。' },
+      { id: 'bq-105', category: '日常哄開心', text: '今天天氣好好，晚上吃完飯我們去河濱公園散步吹風好不好？', action: '牽著她的手慢慢走，聊聊今天各自發生的趣事。' },
+      { id: 'bq-106', category: '日常哄開心', text: '我剛剛經過便利商店，順手買了你最愛吃的零食藏在包包裡喔！', action: '偶爾準備一個銅板價的小零食驚喜，日常甜度滿分。' },
+      { id: 'bq-107', category: '日常哄開心', text: '每次聽到你的笑聲，我就覺得今天所有的疲勞都被治癒了。', action: '多講些有趣的事逗她笑，記住能讓她開心的話題。' },
+      { id: 'bq-108', category: '日常哄開心', text: '你覺得這張照片好看嗎？我覺得我手機裡最好看的照片全都是你。', action: '幫她拍照時多試幾個角度，拍到她滿意為止。' },
+      { id: 'bq-109', category: '日常哄開心', text: '手給我，風有點大，放進我的外套口袋裡比較暖。', action: '天涼時把她的手拉進自己的外套口袋裡牽著。' },
+      { id: 'bq-110', category: '日常哄開心', text: '不管認識多久，每次見面之前我還是會覺得很期待。', action: '約會前稍微整理儀容，準時甚至提早五分鐘到達。' },
+      { id: 'bq-111', category: '日常哄開心', text: '你真的很細心耶，連這種小細節都注意到了，有你真好！', action: '當她為你做任何貼心小事時，立刻大聲誇獎並道謝。' },
+      { id: 'bq-112', category: '日常哄開心', text: '今天不想自己吹頭髮嗎？過來坐好，專屬造型師準備開工。', action: '在平常日子也偶爾主動幫她吹頭髮或擦乳液。' },
+      { id: 'bq-113', category: '日常哄開心', text: '我們週末一起去那間你收藏很久的咖啡廳坐一整個下午吧！', action: '主動翻開備忘錄裡的願望清單，幫她實現其中一個。' },
+      { id: 'bq-114', category: '日常哄開心', text: '你剛睡醒迷迷糊糊的樣子也太可愛了吧，像一隻剛起床的小貓。', action: '週末早晨幫她準備好早餐或一杯溫熱的咖啡。' },
+      { id: 'bq-115', category: '日常哄開心', text: '跟你在一起最大的缺點，就是分開才十分鐘我就又開始想你了。', action: '送她到家或分開後，傳個訊息確認她平安並說聲想她。' },
+      { id: 'bq-116', category: '日常哄開心', text: '你不用刻意迎合我，你做最真實的自己就已經是我最喜歡的樣子了。', action: '尊重她的小怪癖與喜好，讓她在你面前完全自在。' },
+      { id: 'bq-117', category: '日常哄開心', text: '我剛剛滑到一個超好笑的影片，留著等你忙完我們一起看！', action: '把有趣的迷因或影片存起來，見面時頭靠頭一起看。' },
+      { id: 'bq-118', category: '日常哄開心', text: '今天有什麼開心的事嗎？快跟我分享，我想聽你講話。', action: '睡前花十分鐘放下手機，專心聊聊天。' },
+      { id: 'bq-119', category: '日常哄開心', text: '以後我們還要一起去好多地方、吃好多美食，清單還很長呢！', action: '一起規劃下一次的小旅行或連假出遊。' },
+      { id: 'bq-120', category: '日常哄開心', text: '每天都有你陪在身邊，我覺得自己真的是世界上最幸運的人。', action: '睡前給她一個緊緊的晚安抱抱。' }
+    ];
+
+    const NOTE_CATS = ['全部', '飲食喜好', '雷區地雷', '願望清單', '生活習慣', '其他'];
+    const NOTE_CAT_BADGE = {
+      '飲食喜好': 'badge-orange',
+      '雷區地雷': 'badge-red',
+      '願望清單': 'badge-rose',
+      '生活習慣': 'badge-blue',
+      '其他': 'badge-gray'
+    };
+    const QUOTE_CATS = ['全部', '經期不適', '壓力疲憊', '撒嬌求和', '日常哄開心'];
+
+    function getDefaultData() {
+      const today = getToday();
+      const start = addDays(today, -412);
+      const lastPeriod = addDays(today, -11);
+      const soonAnniv = addDays(today, 9);
+
+      return {
+        profile: { myName: '我', gfName: '寶貝', startDate: toDateStr(start) },
+        anniversaries: [
+          { id: 'a-1', title: '寶貝生日', date: toDateStr(soonAnniv), repeatYearly: true, note: '提前訂位她最愛的義式餐酒館，準備草莓千層蛋糕。' },
+          { id: 'a-2', title: '交往週年紀念日', date: toDateStr(start), repeatYearly: true, note: '一起去海邊看夕陽，寫一張手寫卡片給她。' }
+        ],
+        period: { lastStart: toDateStr(lastPeriod), cycleLength: 28, periodLength: 5 },
+        notes: [
+          { id: 'n-1', category: '飲食喜好', title: '飲料甜度冰塊', content: '四季春或鮮奶茶，微糖微冰（生理期改溫熱無冰），喜歡加珍珠或粉粿，不加椰果。', pinned: true, updatedAt: Date.now() },
+          { id: 'n-2', category: '生活習慣', title: '生理期必備物', content: '常用夜用 35cm、日用 23cm 衛生棉；需要暖暖包、黑糖薑母塊，止痛藥放床頭抽屜。', pinned: true, updatedAt: Date.now() - 1000 },
+          { id: 'n-3', category: '雷區地雷', title: '不吃的食物', content: '絕對不吃香菜、苦瓜、青椒、茄子！點餐前記得先幫她備註不要加香菜與蔥花。', pinned: false, updatedAt: Date.now() - 2000 },
+          { id: 'n-4', category: '願望清單', title: '喜歡的禮物方向', content: '喜歡奶油白、奶茶色系的小飾品、木質調香氛蠟燭、拍立得相紙與老宅咖啡廳肉桂捲。', pinned: false, updatedAt: Date.now() - 3000 }
+        ],
+        customQuotes: []
+      };
+    }
+
+    /* ==================== STATE & STORAGE ==================== */
+    let appData = loadData();
+    let currentTab = 'home';
+    let selectedNoteCat = '全部';
+    let selectedTipPhase = null;
+    let calDate = getToday();
+    let selectedQuoteCat = '全部';
+    let currentQuote = null;
+    let isCardFlipped = false;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.customQuotes)) parsed.customQuotes = [];
+        return parsed;
+      } catch (e) {
+        return getDefaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('儲存失敗，請檢查瀏覽器空間');
+      }
+    }
+
+    /* ==================== UI HELPERS ==================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function showConfirm(title, msg, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = msg;
+      document.getElementById('confirm-ok').onclick = () => {
+        closeModal('modal-confirm');
+        onOk();
+      };
+      openModal('modal-confirm');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`tab-${tab}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === tab);
+      });
+
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==================== CALCULATIONS ==================== */
+    function calcTogether() {
+      const today = getToday();
+      const start = parseDate(appData.profile.startDate);
+      let days = diffDays(today, start) + 1;
+      if (days < 1) days = 1;
+
+      let years = today.getFullYear() - start.getFullYear();
+      let months = today.getMonth() - start.getMonth();
+      let remDays = today.getDate() - start.getDate();
+      if (remDays < 0) {
+        months -= 1;
+        remDays += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+      }
+      if (months < 0) { years -= 1; months += 12; }
+      if (years < 0) { years = 0; months = 0; remDays = 0; }
+
+      const milestones = [100, 200, 300, 365, 500, 520, 730, 1000, 1095, 1314, 1500, 1825, 2000, 2500, 3000, 3650];
+      let nextM = milestones.find(m => m > days);
+      let prevM = 0;
+      if (nextM) {
+        const idx = milestones.indexOf(nextM);
+        prevM = idx > 0 ? milestones[idx - 1] : 0;
+      } else {
+        nextM = Math.ceil((days + 1) / 500) * 500;
+        prevM = nextM - 500;
+      }
+      const left = nextM - days;
+      const pct = Math.min(100, Math.max(0, Math.round(((days - prevM) / (nextM - prevM)) * 100)));
+      const nextDate = addDays(today, left);
+
+      return { days, years, months, remDays, nextM, left, pct, nextDate };
+    }
+
+    function getSortedAnnivs() {
+      const today = getToday();
+      return appData.anniversaries.map(a => {
+        const orig = parseDate(a.date);
+        let nextDate = new Date(orig);
+        let daysLeft = diffDays(nextDate, today);
+        if (a.repeatYearly && daysLeft < 0) {
+          nextDate = new Date(today.getFullYear(), orig.getMonth(), orig.getDate());
+          if (diffDays(nextDate, today) < 0) {
+            nextDate = new Date(today.getFullYear() + 1, orig.getMonth(), orig.getDate());
+          }
+          daysLeft = diffDays(nextDate, today);
+        }
+        return { ...a, nextDate, daysLeft };
+      }).sort((a, b) => {
+        if (a.daysLeft >= 0 && b.daysLeft < 0) return -1;
+        if (a.daysLeft < 0 && b.daysLeft >= 0) return 1;
+        return a.daysLeft - b.daysLeft;
+      });
+    }
+
+    function getPhaseForDay(dayInCycle, cycleLen, periodLen) {
+      if (dayInCycle <= periodLen) return 'menstrual';
+      if (dayInCycle <= cycleLen - 16) return 'follicular';
+      if (dayInCycle <= cycleLen - 12) return 'ovulation';
+      return 'luteal';
+    }
+
+    function calcPeriod() {
+      const today = getToday();
+      const last = parseDate(appData.period.lastStart);
+      const cycleLen = Math.max(20, Number(appData.period.cycleLength) || 28);
+      const periodLen = Math.max(2, Number(appData.period.periodLength) || 5);
+      const diff = diffDays(today, last);
+      const dayInCycle = ((diff % cycleLen) + cycleLen) % cycleLen + 1;
+      const cyclesPassed = Math.floor(diff / cycleLen);
+      let nextStart = diff < 0 ? last : addDays(last, (cyclesPassed + 1) * cycleLen);
+      const daysUntilNext = diffDays(nextStart, today);
+      const phaseKey = getPhaseForDay(dayInCycle, cycleLen, periodLen);
+      return { dayInCycle, cycleLen, periodLen, nextStart, daysUntilNext, phase: PHASE_TIPS[phaseKey] };
+    }
+
+    /* ==================== RENDERERS ==================== */
+    function renderAll() {
+      renderHome();
+      renderAnnivs();
+      renderPeriod();
+      renderNotes();
+      renderQuotesUI();
+      renderSettings();
+    }
+
+    function renderHome() {
+      const t = calcTogether();
+      document.getElementById('home-couple-names').textContent = `${appData.profile.myName} ♥ ${appData.profile.gfName}`;
+      document.getElementById('home-start-date').textContent = `${appData.profile.startDate.replaceAll('-', '/')} 起`;
+      document.getElementById('home-days-together').textContent = t.days;
+      document.getElementById('home-ymd').textContent = `${t.years} 年 ${t.months} 個月 ${t.remDays} 天`;
+      document.getElementById('home-milestone-title').textContent = `在一起 ${t.nextM} 天`;
+      document.getElementById('home-milestone-pct').textContent = `${t.pct}%`;
+      document.getElementById('home-milestone-bar').style.width = `${t.pct}%`;
+      document.getElementById('home-milestone-date').textContent = toDateStr(t.nextDate).replaceAll('-', '/');
+      document.getElementById('home-milestone-left').textContent = `還有 ${t.left} 天`;
+
+      // Next Anniversary
+      const upcoming = getSortedAnnivs().filter(a => a.daysLeft >= 0);
+      const annivEl = document.getElementById('home-next-anniv');
+      if (!upcoming.length) {
+        annivEl.innerHTML = `<p class="text-sm text-sub">尚未設定即將到來的紀念日。</p>`;
+      } else {
+        const a = upcoming[0];
+        const isSoon = a.daysLeft <= 14;
+        annivEl.innerHTML = `
+          <div class="flex-between" style="align-items:flex-start;">
+            <div>
+              <div class="font-bold" style="font-size:17px;">${escapeHTML(a.title)}</div>
+              <div class="text-xs text-sub mt-2">${toDateStr(a.nextDate).replaceAll('-', '/')} ${a.repeatYearly ? '· 每年重複' : ''}</div>
+            </div>
+            <span class="badge ${isSoon ? 'badge-rose-solid' : 'badge-rose'}">${a.daysLeft === 0 ? '就是今天！' : `倒數 ${a.daysLeft} 天`}</span>
+          </div>
+          ${a.note ? `<div class="soft-box text-xs text-sub mt-3">${escapeHTML(a.note)}</div>` : ''}
+        `;
+      }
+
+      // Period Summary
+      const p = calcPeriod();
+      document.getElementById('home-period-summary').innerHTML = `
+        <div class="flex-between mb-2">
+          <span class="badge ${p.phase.badge}">${p.phase.name}</span>
+          <span class="text-xs text-sub">週期第 ${p.dayInCycle} 天 · 下次約 ${p.daysUntilNext} 天後</span>
+        </div>
+        <p class="text-sm font-bold">${p.phase.summary}</p>
+        <div class="soft-box text-xs text-sub mt-3">💡 今日行動：${p.phase.actions[0]}</div>
+      `;
+
+      // Pinned Notes
+      const pinned = appData.notes.filter(n => n.pinned);
+      const pinEl = document.getElementById('home-pinned-notes');
+      if (!pinned.length) {
+        pinEl.innerHTML = `<p class="text-sm text-sub">目前沒有置頂的備忘錄，可至「備忘錄」頁面釘選。</p>`;
+      } else {
+        pinEl.innerHTML = pinned.map(n => `
+          <div class="soft-box" style="cursor:pointer;" onclick="switchTab('notes')">
+            <div class="flex-between mb-2">
+              <span class="badge ${NOTE_CAT_BADGE[n.category] || 'badge-gray'}">${escapeHTML(n.category)}</span>
+              <span class="text-xs" style="color:var(--rose-500);">📌 已置頂</span>
+            </div>
+            <div class="font-bold text-sm">${escapeHTML(n.title)}</div>
+            <div class="text-xs text-sub mt-2 whitespace-pre">${escapeHTML(n.content)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderAnnivs() {
+      const list = getSortedAnnivs();
+      const el = document.getElementById('anniv-list');
+      if (!list.length) {
+        el.innerHTML = `<div class="card text-sm text-sub" style="grid-column:1/-1;text-align:center;">還沒有紀念日，點擊右上方新增一個吧！</div>`;
+        return;
+      }
+      el.innerHTML = list.map(a => {
+        const isSoon = a.daysLeft >= 0 && a.daysLeft <= 14;
+        const isPast = a.daysLeft < 0;
+        const badgeText = a.daysLeft === 0 ? '就是今天！' : isPast ? `已過 ${Math.abs(a.daysLeft)} 天` : `還有 ${a.daysLeft} 天`;
+        return `
+          <div class="card anniv-card ${isSoon ? 'soon' : ''} ${isPast ? 'past' : ''}">
+            <div class="flex-between" style="align-items:flex-start;">
+              <div>
+                <div class="flex-row">
+                  <span class="font-bold" style="font-size:16px;">${escapeHTML(a.title)}</span>
+                  ${isSoon ? '<span class="badge badge-rose-solid">14天內</span>' : ''}
+                </div>
+                <div class="text-xs text-sub mt-2">${toDateStr(a.nextDate).replaceAll('-', '/')} ${a.repeatYearly ? '· 每年重複' : '· 單次'}</div>
+              </div>
+              <span class="badge ${isSoon ? 'badge-rose' : 'badge-gray'}">${badgeText}</span>
+            </div>
+            ${a.note ? `<div class="soft-box text-sm text-sub mt-3 whitespace-pre">${escapeHTML(a.note)}</div>` : ''}
+            <div class="divider"></div>
+            <div class="flex-row" style="justify-content:flex-end;">
+              <button class="btn btn-soft btn-sm" onclick="openAnnivModal('${a.id}')">編輯</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="deleteAnniv('${a.id}')">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPeriod() {
+      const p = calcPeriod();
+      document.getElementById('input-period-last').value = appData.period.lastStart;
+      document.getElementById('input-period-cycle').value = appData.period.cycleLength;
+      document.getElementById('input-period-length').value = appData.period.periodLength;
+
+      document.getElementById('period-status-detail').innerHTML = `
+        <div class="flex-row flex-wrap">
+          <h2 style="font-size:24px;font-weight:800;">${p.phase.name}</h2>
+          <span class="badge ${p.phase.badge}">週期第 ${p.dayInCycle} 天</span>
+        </div>
+        <p class="text-sm text-sub mt-2">${p.phase.summary}</p>
+        <div class="grid-2 mt-3">
+          <div class="soft-box">
+            <div class="text-xs text-sub">預測下次經期</div>
+            <div class="font-bold mt-2">${toDateStr(p.nextStart).replaceAll('-', '/')}</div>
+          </div>
+          <div class="soft-box" style="background:var(--rose-50);border-color:var(--rose-200);">
+            <div class="text-xs" style="color:var(--rose-600);">距離下次來潮</div>
+            <div class="font-bold mt-2" style="color:var(--rose-600);">${p.daysUntilNext === 0 ? '預計今天' : `約 ${p.daysUntilNext} 天`}</div>
+          </div>
+        </div>
+      `;
+
+      renderCal();
+      renderPhaseTips(p.phase.key);
+    }
+
+    function renderCal() {
+      const y = calDate.getFullYear(), m = calDate.getMonth();
+      document.getElementById('cal-month-label').textContent = `${y}年 ${m + 1}月`;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const today = getToday();
+      const last = parseDate(appData.period.lastStart);
+      const cycleLen = Math.max(20, Number(appData.period.cycleLength) || 28);
+      const periodLen = Math.max(2, Number(appData.period.periodLength) || 5);
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = new Date(y, m, d);
+        const diff = diffDays(cell, last);
+        const dayInCycle = ((diff % cycleLen) + cycleLen) % cycleLen + 1;
+        const phase = getPhaseForDay(dayInCycle, cycleLen, periodLen);
+        const isToday = diffDays(cell, today) === 0;
+        const isFuture = diffDays(cell, today) > 0;
+        const cls = phase === 'menstrual'
+          ? (isFuture ? 'phase-menstrual-pred' : 'phase-menstrual')
+          : `phase-${phase}`;
+        html += `<div class="cal-day ${cls} ${isToday ? 'is-today' : ''}">${d}</div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+    }
+
+    function changeCalMonth(delta) {
+      calDate = new Date(calDate.getFullYear(), calDate.getMonth() + delta, 1);
+      renderCal();
+    }
+    function resetCalMonth() { calDate = getToday(); renderCal(); }
+
+    function renderPhaseTips(currentKey) {
+      const activeKey = selectedTipPhase || currentKey;
+      document.getElementById('phase-tip-tabs').innerHTML = Object.values(PHASE_TIPS).map(ph => `
+        <button class="pill-tab ${ph.key === activeKey ? 'active' : ''}" onclick="selectTipPhase('${ph.key}')">
+          ${ph.name.split('（')[0]}${ph.key === currentKey ? ' (目前)' : ''}
+        </button>
+      `).join('');
+
+      const tip = PHASE_TIPS[activeKey];
+      document.getElementById('phase-tip-content').innerHTML = `
+        <div class="soft-box">
+          <div class="font-bold text-sm mb-2" style="color:var(--rose-600);">🍲 飲食建議</div>
+          <ul class="text-xs text-sub" style="padding-left:16px;display:flex;flex-direction:column;gap:6px;">
+            ${tip.diet.map(x => `<li>${x}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="soft-box">
+          <div class="font-bold text-sm mb-2" style="color:var(--rose-600);">💛 情緒安撫</div>
+          <ul class="text-xs text-sub" style="padding-left:16px;display:flex;flex-direction:column;gap:6px;">
+            ${tip.emotion.map(x => `<li>${x}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="soft-box">
+          <div class="font-bold text-sm mb-2" style="color:var(--rose-600);">✨ 貼心行動</div>
+          <ul class="text-xs text-sub" style="padding-left:16px;display:flex;flex-direction:column;gap:6px;">
+            ${tip.actions.map(x => `<li>${x}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function selectTipPhase(k) {
+      selectedTipPhase = k;
+      renderPhaseTips(calcPeriod().phase.key);
+    }
+
+    function renderNotes() {
+      document.getElementById('notes-cat-filters').innerHTML = NOTE_CATS.map(c => `
+        <button class="pill-tab ${c === selectedNoteCat ? 'active' : ''}" onclick="setNoteCat('${c}')">${c}</button>
+      `).join('');
+
+      const q = (document.getElementById('notes-search')?.value || '').trim().toLowerCase();
+      const filtered = appData.notes
+        .filter(n => selectedNoteCat === '全部' || n.category === selectedNoteCat)
+        .filter(n => !q || n.title.toLowerCase().includes(q) || n.content.toLowerCase().includes(q) || n.category.toLowerCase().includes(q))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updatedAt - a.updatedAt);
+
+      const el = document.getElementById('notes-list');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="card text-sm text-sub" style="grid-column:1/-1;text-align:center;">找不到符合條件的備忘錄</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(n => `
+        <div class="card" style="${n.pinned ? 'border-color:var(--rose-400);background:linear-gradient(to bottom right,#FFF,var(--rose-50));' : ''}">
+          <div class="flex-between mb-2">
+            <span class="badge ${NOTE_CAT_BADGE[n.category] || 'badge-gray'}">${escapeHTML(n.category)}</span>
+            <button class="btn btn-soft btn-sm" onclick="togglePinNote('${n.id}')">${n.pinned ? '📌 已置頂' : '釘選'}</button>
+          </div>
+          <div class="font-bold" style="font-size:16px;">${escapeHTML(n.title)}</div>
+          <p class="text-sm text-sub mt-2 whitespace-pre">${escapeHTML(n.content)}</p>
+          <div class="divider"></div>
+          <div class="flex-row" style="justify-content:flex-end;">
+            <button class="btn btn-soft btn-sm" onclick="openNoteModal('${n.id}')">編輯</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteNote('${n.id}')">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* ==================== QUOTES DRAW & CUSTOM MANAGER ==================== */
+    function renderQuotesUI() {
+      const allQuotes = [...BUILTIN_QUOTES, ...appData.customQuotes];
+      document.getElementById('quote-cat-filters').innerHTML = QUOTE_CATS.map(c => {
+        const count = c === '全部' ? allQuotes.length : allQuotes.filter(q => q.category === c).length;
+        return `<button class="pill-tab ${c === selectedQuoteCat ? 'active' : ''}" onclick="setQuoteCat('${c}')">${c} (${count})</button>`;
+      }).join('');
+
+      document.getElementById('custom-quote-count').textContent = appData.customQuotes.length;
+      const listEl = document.getElementById('custom-quotes-list');
+      if (!appData.customQuotes.length) {
+        listEl.innerHTML = `<div class="text-xs text-muted">尚未新增任何自訂語錄。</div>`;
+      } else {
+        listEl.innerHTML = appData.customQuotes.map(q => `
+          <div class="soft-box flex-between" style="align-items:flex-start;">
+            <div>
+              <span class="badge badge-rose mb-2">${escapeHTML(q.category)}</span>
+              <div class="text-sm font-bold">${escapeHTML(q.text)}</div>
+              <div class="text-xs text-sub mt-2">行動：${escapeHTML(q.action)}</div>
+            </div>
+            <button class="btn btn-danger-soft btn-sm" onclick="deleteCustomQuote('${q.id}')">刪除</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function setQuoteCat(cat) {
+      selectedQuoteCat = cat;
+      renderQuotesUI();
+    }
+
+    function getQuotePool() {
+      const all = [...BUILTIN_QUOTES.map(q => ({ ...q, isCustom: false })), ...appData.customQuotes.map(q => ({ ...q, isCustom: true }))];
+      return selectedQuoteCat === '全部' ? all : all.filter(q => q.category === selectedQuoteCat);
+    }
+
+    function handleCardClick() {
+      drawQuoteCard();
+    }
+
+    function drawQuoteCard() {
+      const pool = getQuotePool();
+      if (!pool.length) return showToast('這個分類目前沒有語錄');
+
+      const card = document.getElementById('quote-flip-card');
+      const pickNext = () => {
+        let candidates = pool;
+        if (pool.length > 1 && currentQuote) {
+          candidates = pool.filter(q => q.id !== currentQuote.id);
+        }
+        currentQuote = candidates[Math.floor(Math.random() * candidates.length)];
+        document.getElementById('quote-card-cat').textContent = currentQuote.category;
+        document.getElementById('quote-card-tag').textContent = currentQuote.isCustom ? '自訂專屬語錄' : '內建安撫語錄';
+        document.getElementById('quote-card-text').textContent = `「${currentQuote.text}」`;
+        document.getElementById('quote-card-action').textContent = currentQuote.action;
+        document.getElementById('draw-btn-label').textContent = '再抽一張';
+        document.getElementById('copy-quote-btn').style.display = 'inline-flex';
+        card.classList.add('is-flipped');
+        isCardFlipped = true;
+      };
+
+      if (isCardFlipped) {
+        // Flip back briefly then reveal new card for crisp 3D feel
+        card.classList.remove('is-flipped');
+        isCardFlipped = false;
+        setTimeout(pickNext, 260);
+      } else {
+        pickNext();
+      }
+    }
+
+    function copyCurrentQuote() {
+      if (!currentQuote) return;
+      const text = currentQuote.text;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製語錄，可以直接貼到 LINE！');
+      } catch (e) {
+        showToast('複製失敗，請手動選取文字');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleCustomQuotesPanel() {
+      const panel = document.getElementById('custom-quotes-panel');
+      const arrow = document.getElementById('custom-panel-arrow');
+      const isOpen = panel.style.display === 'block';
+      panel.style.display = isOpen ? 'none' : 'block';
+      arrow.textContent = isOpen ? '展開 ▾' : '收合 ▴';
+    }
+
+    function addCustomQuote(e) {
+      e.preventDefault();
+      const category = document.getElementById('cq-cat').value;
+      const text = document.getElementById('cq-text').value.trim();
+      const action = document.getElementById('cq-action').value.trim();
+      if (!text || !action) return;
+      appData.customQuotes.unshift({ id: 'cq-' + Date.now(), category, text, action });
+      saveData();
+      e.target.reset();
+      renderQuotesUI();
+      showToast('已加入專屬自訂語錄！');
+    }
+
+    function deleteCustomQuote(id) {
+      showConfirm('刪除自訂語錄', '確定要刪除這則自訂語錄嗎？', () => {
+        appData.customQuotes = appData.customQuotes.filter(q => q.id !== id);
+        saveData();
+        renderQuotesUI();
+        showToast('已刪除自訂語錄');
+      });
+    }
+
+    /* ==================== CRUD ACTIONS ==================== */
+    function openAnnivModal(id = null) {
+      document.getElementById('form-anniv').reset();
+      if (id) {
+        const a = appData.anniversaries.find(x => x.id === id);
+        if (!a) return;
+        document.getElementById('modal-anniv-title').textContent = '編輯紀念日';
+        document.getElementById('anniv-id').value = a.id;
+        document.getElementById('anniv-title').value = a.title;
+        document.getElementById('anniv-date').value = a.date;
+        document.getElementById('anniv-repeat').checked = a.repeatYearly;
+        document.getElementById('anniv-note').value = a.note || '';
+      } else {
+        document.getElementById('modal-anniv-title').textContent = '新增紀念日';
+        document.getElementById('anniv-id').value = '';
+        document.getElementById('anniv-date').value = toDateStr(getToday());
+        document.getElementById('anniv-repeat').checked = true;
+      }
+      openModal('modal-anniv');
+    }
+
+    function saveAnniv(e) {
+      e.preventDefault();
+      const id = document.getElementById('anniv-id').value;
+      const item = {
+        id: id || 'a-' + Date.now(),
+        title: document.getElementById('anniv-title').value.trim(),
+        date: document.getElementById('anniv-date').value,
+        repeatYearly: document.getElementById('anniv-repeat').checked,
+        note: document.getElementById('anniv-note').value.trim()
+      };
+      if (id) {
+        const idx = appData.anniversaries.findIndex(x => x.id === id);
+        if (idx !== -1) appData.anniversaries[idx] = item;
+      } else {
+        appData.anniversaries.push(item);
+      }
+      saveData();
+      closeModal('modal-anniv');
+      renderAll();
+      showToast(id ? '紀念日已更新' : '已新增紀念日');
+    }
+
+    function deleteAnniv(id) {
+      showConfirm('刪除紀念日', '確定要刪除這個紀念日嗎？', () => {
+        appData.anniversaries = appData.anniversaries.filter(x => x.id !== id);
+        saveData();
+        renderAll();
+        showToast('已刪除紀念日');
+      });
+    }
+
+    function updatePeriodSettings() {
+      const last = document.getElementById('input-period-last').value;
+      const cycle = Number(document.getElementById('input-period-cycle').value) || 28;
+      const len = Number(document.getElementById('input-period-length').value) || 5;
+      if (last) appData.period.lastStart = last;
+      appData.period.cycleLength = Math.min(45, Math.max(20, cycle));
+      appData.period.periodLength = Math.min(10, Math.max(2, len));
+      selectedTipPhase = null;
+      saveData();
+      renderAll();
+      showToast('經期設定已更新');
+    }
+
+    function recordPeriodToday() {
+      appData.period.lastStart = toDateStr(getToday());
+      selectedTipPhase = null;
+      saveData();
+      renderAll();
+      showToast('已記錄今天為經期第一天');
+    }
+
+    function setNoteCat(c) { selectedNoteCat = c; renderNotes(); }
+
+    function openNoteModal(id = null) {
+      document.getElementById('form-note').reset();
+      if (id) {
+        const n = appData.notes.find(x => x.id === id);
+        if (!n) return;
+        document.getElementById('modal-note-title').textContent = '編輯備忘錄';
+        document.getElementById('note-id').value = n.id;
+        document.getElementById('note-cat').value = n.category;
+        document.getElementById('note-title').value = n.title;
+        document.getElementById('note-content').value = n.content;
+        document.getElementById('note-pinned').checked = n.pinned;
+      } else {
+        document.getElementById('modal-note-title').textContent = '新增備忘錄';
+        document.getElementById('note-id').value = '';
+        document.getElementById('note-cat').value = selectedNoteCat !== '全部' ? selectedNoteCat : '飲食喜好';
+      }
+      openModal('modal-note');
+    }
+
+    function saveNote(e) {
+      e.preventDefault();
+      const id = document.getElementById('note-id').value;
+      const item = {
+        id: id || 'n-' + Date.now(),
+        category: document.getElementById('note-cat').value,
+        title: document.getElementById('note-title').value.trim(),
+        content: document.getElementById('note-content').value.trim(),
+        pinned: document.getElementById('note-pinned').checked,
+        updatedAt: Date.now()
+      };
+      if (id) {
+        const idx = appData.notes.findIndex(x => x.id === id);
+        if (idx !== -1) appData.notes[idx] = item;
+      } else {
+        appData.notes.push(item);
+      }
+      saveData();
+      closeModal('modal-note');
+      renderAll();
+      showToast(id ? '備忘錄已更新' : '已新增備忘錄');
+    }
+
+    function togglePinNote(id) {
+      const n = appData.notes.find(x => x.id === id);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      saveData();
+      renderAll();
+      showToast(n.pinned ? '已釘選至首頁' : '已取消置頂');
+    }
+
+    function deleteNote(id) {
+      showConfirm('刪除備忘錄', '確定要刪除這筆備忘錄嗎？', () => {
+        appData.notes = appData.notes.filter(x => x.id !== id);
+        saveData();
+        renderAll();
+        showToast('已刪除備忘錄');
+      });
+    }
+
+    /* ==================== SETTINGS & BACKUP ==================== */
+    function renderSettings() {
+      document.getElementById('set-my-name').value = appData.profile.myName;
+      document.getElementById('set-gf-name').value = appData.profile.gfName;
+      document.getElementById('set-start-date').value = appData.profile.startDate;
+    }
+
+    function saveProfile() {
+      const myName = document.getElementById('set-my-name').value.trim() || '我';
+      const gfName = document.getElementById('set-gf-name').value.trim() || '寶貝';
+      const startDate = document.getElementById('set-start-date').value;
+      if (!startDate) return showToast('請選擇交往開始日期');
+      appData.profile = { myName, gfName, startDate };
+      saveData();
+      renderAll();
+      showToast('交往資訊已儲存');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `照顧女友小助手備份_${toDateStr(getToday())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已匯出 JSON 備份檔');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.profile || !parsed.period || !Array.isArray(parsed.notes)) throw new Error();
+          if (!Array.isArray(parsed.customQuotes)) parsed.customQuotes = [];
+          appData = parsed;
+          saveData();
+          renderAll();
+          showToast('資料已成功還原！');
+        } catch (err) {
+          showToast('匯入失敗：檔案格式不正確');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmReset() {
+      showConfirm('重設為範例資料', '這將清除目前所有紀錄並恢復為預設範例，確定嗎？', () => {
+        appData = getDefaultData();
+        saveData();
+        renderAll();
+        showToast('已重設為範例資料');
+      });
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('home');
+    });
+  </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
